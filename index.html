@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>张月，生日快乐</title>
+<meta name="description" content="给张月的生日祝福：吹蜡烛，吃蛋糕，放首歌。" />
+
+<!-- ========== CDN: Tailwind CSS ========== -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- ========== CDN: canvas-confetti ========== -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<!-- ========== Google Fonts: 中文字体 ========== -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+
+<style>
+  /* ============================================================
+     0. 浅色主题变量
+  ============================================================ */
+  :root{
+    --bg:        #FBFAF7;
+    --paper:     #FFFFFF;
+    --ink:       #1F2937;
+    --muted:     #6B7280;
+    --faint:     #9CA3AF;
+    --sky:       #38BDF8;
+    --sky-deep:  #0284C7;
+    --pink:      #F472B6;
+    --pink-deep: #DB2777;
+    --violet:    #A78BFA;
+    --violet-deep:#7C3AED;
+    --gold:      #FBBF24;
+    --gold-deep: #D97706;
+    --mint:      #6EE7B7;
+    --line:      rgba(31,41,55,.07);
+  }
+  *{ -webkit-tap-highlight-color: transparent; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  .serif{ font-family:'Noto Serif SC', serif; }
+
+  /* ============================================================
+     1. 背景层
+  ============================================================ */
+  #starfield{
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+  .aurora{
+    position: fixed; inset: -20%; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(46% 40% at 12% 8%,  rgba(56,189,248,.15), transparent 62%),
+      radial-gradient(40% 34% at 88% 14%, rgba(251,191,36,.16), transparent 64%),
+      radial-gradient(50% 44% at 50% 98%, rgba(244,114,182,.12), transparent 66%),
+      radial-gradient(36% 30% at 82% 82%, rgba(167,139,250,.12), transparent 64%);
+    filter: blur(6px);
+  }
+  #cursor-glow{
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(600px circle at var(--mx,50%) var(--my,40%), rgba(56,189,248,.07), transparent 66%);
+    transition: background .15s linear;
+  }
+
+  /* ============================================================
+     2. 滚动进度条
+  ============================================================ */
+  #progress{
+    position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60;
+    transform-origin: 0 50%; transform: scaleX(0);
+    background: linear-gradient(90deg, var(--sky), var(--violet), var(--pink), var(--gold));
+  }
+
+  /* ============================================================
+     3. 入场动画
+  ============================================================ */
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(36px) rotate(1.5deg); filter: blur(5px); }
+    to  { opacity:1; transform: translateY(0) rotate(0);        filter: blur(0); }
+  }
+  .char{ display:inline-block; animation: rise .9s cubic-bezier(.2,.85,.25,1) both; }
+
+  .reveal{
+    opacity:0; transform: translateY(42px);
+    transition: opacity .9s cubic-bezier(.2,.85,.25,1), transform .9s cubic-bezier(.2,.85,.25,1);
+  }
+  .reveal.in{ opacity:1; transform:none; }
+
+  /* 小狗浮动 */
+  @keyframes dog-bob{
+    0%,100%{ transform: translateY(0) rotate(-2deg); }
+    50%    { transform: translateY(-9px) rotate(2deg); }
+  }
+  .dog-float-1{ animation: dog-bob 3.2s ease-in-out infinite; }
+  .dog-float-2{ animation: dog-bob 3.2s ease-in-out infinite; animation-delay:-1.6s; }
+
+  /* ============================================================
+     4. 文字 & 卡片
+  ============================================================ */
+  .grad-text{
+    background: linear-gradient(100deg,#0284C7 0%,#7C3AED 40%,#DB2777 72%,#D97706 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+    animation: hue-slide 9s ease-in-out infinite;
+  }
+  @keyframes hue-slide{
+    0%,100%{ background-position: 0% 50%; }
+    50%    { background-position: 100% 50%; }
+  }
+
+  .card{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: 0 14px 44px -26px rgba(31,41,55,.30);
+    transition: transform .45s cubic-bezier(.2,.85,.25,1), box-shadow .45s, border-color .45s;
+  }
+  .card:hover{
+    transform: translateY(-6px);
+    box-shadow: 0 28px 64px -28px rgba(31,41,55,.34);
+  }
+
+  .tint-yellow{ background: #FEF9E7; border-color: rgba(217,119,6,.16); }
+  .tint-pink  { background: #FDF2F8; border-color: rgba(219,39,119,.14); }
+  .tint-violet{ background: #F5F3FF; border-color: rgba(124,58,237,.14); }
+
+  .tint-yellow:hover{ border-color: rgba(217,119,6,.42); }
+  .tint-pink:hover  { border-color: rgba(219,39,119,.38); }
+  .tint-violet:hover{ border-color: rgba(124,58,237,.38); }
+
+  /* ============================================================
+     5. 按钮
+  ============================================================ */
+  .btn{
+    transition: all .3s cubic-bezier(.2,.85,.25,1);
+    box-shadow: 0 10px 24px -14px rgba(31,41,55,.55);
+  }
+  .btn:hover{ transform: translateY(-1px); }
+  .btn:active{ transform: scale(.97); }
+
+  .btn-gold  { background:#D97706; color:#fff; }
+  .btn-gold:hover  { background:#B45309; box-shadow: 0 14px 30px -14px rgba(217,119,6,.85); }
+
+  .btn-pink  { background:#DB2777; color:#fff; }
+  .btn-pink:hover  { background:#BE185D; box-shadow: 0 14px 30px -14px rgba(219,39,119,.85); }
+
+  .btn-violet{ background:#7C3AED; color:#fff; }
+  .btn-violet:hover{ background:#6D28D9; box-shadow: 0 14px 30px -14px rgba(124,58,237,.85); }
+
+  .btn-sealed-gold  { background:#fff !important; color:#B45309 !important; border:1.5px solid #D97706 !important; box-shadow:none !important; }
+  .btn-sealed-violet{ background:#fff !important; color:#6D28D9 !important; border:1.5px solid #7C3AED !important; box-shadow:none !important; }
+
+  /* ============================================================
+     6. 蜡烛火焰
+  ============================================================ */
+  #cakeSvg .flame{
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flick 1.25s ease-in-out infinite;
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  @keyframes flick{
+    0%,100%{ transform: scale(1) translateY(0);            opacity:1;    }
+    28%    { transform: scale(1.12,.88) translateY(-2px);  opacity:.86;  }
+    58%    { transform: scale(.9,1.1) translateY(2px);     opacity:1;    }
+    84%    { transform: scale(1.05,.96) translateY(-1px);  opacity:.93;  }
+  }
+  #cakeSvg.candles-out .flame{ opacity:0; transform: scale(.15); animation: none; }
+  #cakeSvg.candles-out .candle-glow{ opacity:0; }
+  .candle-glow{ transition: opacity .6s ease; }
+
+  /* ============================================================
+     7. 长按吹蜡烛按钮
+  ============================================================ */
+  .blow-btn{
+    position: relative;
+    display:inline-flex; align-items:center; justify-content:center;
+    width: 172px; height: 172px; border-radius: 9999px;
+    user-select:none; touch-action: none; cursor: pointer;
+    transition: transform .3s;
+    box-shadow: 0 22px 50px -26px rgba(2,132,199,.55);
+  }
+  .blow-btn:active{ transform: scale(.96); }
+  .blow-btn .ring{ position:absolute; inset:0; width:100%; height:100%; transform: rotate(-90deg); }
+  .blow-btn .ring-bg{ fill:none; stroke: rgba(31,41,55,.10); stroke-width: 4; }
+  .blow-btn .ring-fg{
+    fill:none; stroke: url(#ringGrad); stroke-width: 4; stroke-linecap: round;
+    stroke-dasharray: 276.46; stroke-dashoffset: 276.46;
+  }
+  .blow-btn .blow-core{
+    position:absolute; inset:13px; border-radius:9999px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    background: #FFFFFF;
+    border: 1px solid rgba(31,41,55,.07);
+    transition: background .4s, border-color .4s, box-shadow .4s;
+  }
+  .blow-btn.holding .blow-core{
+    box-shadow: inset 0 0 40px rgba(56,189,248,.18);
+    border-color: rgba(56,189,248,.45);
+  }
+
+  /* ============================================================
+     8. 音乐徽章
+  ============================================================ */
+  @keyframes breathe{
+    0%,100%{ opacity:1; transform: scale(1); }
+    50%    { opacity:.5; transform: scale(.95); }
+  }
+  .playing{ animation: breathe 1.15s ease-in-out infinite; }
+
+  /* ============================================================
+     9. 页脚按钮
+  ============================================================ */
+  .spin{ transition: transform .55s cubic-bezier(.34,1.56,.64,1), background-color .3s, box-shadow .3s; }
+  .spin:hover{ transform: rotate(90deg) scale(1.06); box-shadow: 0 0 34px -6px rgba(56,189,248,.75); }
+
+  @media (prefers-reduced-motion: reduce){
+    .char, .grad-text, .flame, .playing, .dog-float-1, .dog-float-2{ animation: none !important; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+  }
+
+  ::-webkit-scrollbar{ width: 10px; }
+  ::-webkit-scrollbar-track{ background: #F3F2EE; }
+  ::-webkit-scrollbar-thumb{ background: #DEDCD5; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover{ background: #CBC8C0; }
+</style>
+</head>
+
+<body class="relative min-h-screen">
+
+  <!-- ============ 背景层 ============ -->
+  <canvas id="starfield"></canvas>
+  <div class="aurora"></div>
+  <div id="cursor-glow"></div>
+  <div id="progress"></div>
+
+  <!-- ============================================================
+       顶部导航
+  ============================================================ -->
+  <header class="relative z-20 border-b border-[var(--line)] bg-[var(--bg)]/70 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+      <a href="#top" class="flex items-center gap-2 text-sm font-black tracking-tight text-[var(--ink)]">
+        <span class="text-[var(--sky-deep)]">✦</span>
+        <span class="serif">HAPPY BIRTHDAY</span>
+      </a>
+      <p class="hidden text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--faint)] sm:block">
+        NO. 2026.12.28
+      </p>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+
+    <!-- ============================================================
+         首屏 Hero
+    ============================================================ -->
+    <section class="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col items-center justify-center px-5 pb-12 pt-4 text-center sm:px-8">
+
+      <span class="reveal in mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-[11px] font-bold tracking-[0.18em] text-[var(--muted)] shadow-sm">
+        🌙 月亮发光的日子
+      </span>
+
+      <h1 class="serif select-none text-[clamp(3.2rem,13vw,9rem)] font-black leading-[0.92] tracking-tight">
+        <span id="heroName" class="grad-text">张月</span>
+      </h1>
+
+      <p class="mt-2 text-[clamp(1.4rem,5vw,2.6rem)] font-black tracking-[0.16em] text-[var(--ink)]/85">
+        祝   你   生   日   快   乐 
+      </p>
+
+      <p class="reveal mx-auto mt-6 max-w-lg text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+        愿你这一岁，所有的期待都能如期而至，所有的美好都在路上。<br class="hidden sm:block" />
+        今天的小小仪式感已就位，挑一个喜欢的方式开始吧：
+      </p>
+
+      <!-- ===== 今日嘉宾 ===== -->
+      <div class="reveal mt-10 flex flex-col items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3.5 py-1.5 text-[10px] font-black tracking-[0.2em] text-[var(--faint)] shadow-sm">
+          🐾 今日嘉宾:    豆豆    LUCKY
+        </span>
+        <div class="flex items-end gap-3 sm:gap-8">
+
+          <!-- 豆豆 -->
+          <div class="dog-float-1 w-[86px] sm:w-[104px]" aria-hidden="true">
+            <svg viewBox="0 0 140 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="30" cy="70" rx="11" ry="34" fill="#1F2937"/>
+              <ellipse cx="110" cy="70" rx="11" ry="34" fill="#1F2937"/>
+              <path d="M46 100 Q40 130 50 150 Q70 158 90 150 Q100 130 94 100 Z"
+                    fill="#FFFFFF" stroke="#1F2937" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="70" cy="62" r="36" fill="#FFFFFF" stroke="#1F2937" stroke-width="3"/>
+              <ellipse cx="70" cy="56" rx="11" ry="8" fill="#1F2937"/>
+              <circle cx="55" cy="46" r="4" fill="#1F2937"/>
+              <circle cx="85" cy="46" r="4" fill="#1F2937"/>
+              <path d="M70 64 Q64 72 58 69 M70 64 Q76 72 82 69"
+                    stroke="#1F2937" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <rect x="44" y="90" width="52" height="9" rx="4.5" fill="#EF4444"/>
+              <path d="M98 132 Q115 122 112 108" stroke="#1F2937" stroke-width="3"
+                    stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+
+          <!-- lucky -->
+          <div class="dog-float-2 w-[86px] sm:w-[104px]" aria-hidden="true">
+            <svg viewBox="0 0 140 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="70" cy="128" rx="32" ry="30" fill="#FFFFFF" stroke="#1F2937" stroke-width="2.5"/>
+              <circle cx="70" cy="68" r="38" fill="#FFFFFF" stroke="#1F2937" stroke-width="2.5"/>
+              <ellipse cx="34" cy="56" rx="10" ry="18" fill="#FFFFFF" stroke="#1F2937"
+                       stroke-width="2.5" transform="rotate(-24 34 56)"/>
+              <ellipse cx="106" cy="56" rx="10" ry="18" fill="#FFFFFF" stroke="#1F2937"
+                       stroke-width="2.5" transform="rotate(24 106 56)"/>
+              <circle cx="56" cy="64" r="4" fill="#1F2937"/>
+              <circle cx="84" cy="64" r="4" fill="#1F2937"/>
+              <ellipse cx="70" cy="78" rx="6" ry="4.5" fill="#1F2937"/>
+              <path d="M70 82 Q65 90 58 87 M70 82 Q75 90 82 87"
+                    stroke="#1F2937" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <circle cx="46" cy="78" r="5" fill="#FBCFE8" opacity=".7"/>
+              <circle cx="94" cy="78" r="5" fill="#FBCFE8" opacity=".7"/>
+              <rect x="46" y="140" width="12" height="22" rx="6" fill="#FFFFFF"
+                    stroke="#1F2937" stroke-width="2.5"/>
+              <rect x="82" y="140" width="12" height="22" rx="6" fill="#FFFFFF"
+                    stroke="#1F2937" stroke-width="2.5"/>
+              <path d="M100 118 Q118 108 114 92" stroke="#1F2937" stroke-width="2.5"
+                    stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-col items-center gap-2 text-[11px] font-bold tracking-[0.25em] text-[var(--faint)]">
+        <span>再滑滑手指头🤗</span>
+        <span class="block h-8 w-px bg-gradient-to-b from-[var(--faint)] to-transparent"></span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         吹蜡烛区
+    ============================================================ -->
+    <section class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+      <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+
+        <!-- 蛋糕 -->
+        <div class="reveal order-2 lg:order-1">
+          <div class="relative mx-auto w-full max-w-lg">
+            <div class="pointer-events-none absolute left-1/2 top-[64%] h-36 w-3/4 -translate-x-1/2 rounded-full bg-[var(--pink)] opacity-25 blur-[64px]"></div>
+
+            <svg id="cakeSvg" viewBox="0 0 560 520" class="relative w-full" role="img" aria-label="插着五根蜡烛的三层生日蛋糕">
+              <defs>
+                <linearGradient id="cakeG1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FBCFE8"/><stop offset="100%" stop-color="#F472B6"/>
+                </linearGradient>
+                <linearGradient id="cakeG2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FDE2EF"/><stop offset="100%" stop-color="#F9A8D4"/>
+                </linearGradient>
+                <linearGradient id="cakeG3" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FFF7FB"/><stop offset="100%" stop-color="#FBCFE8"/>
+                </linearGradient>
+                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#A78BFA"/>
+                </linearGradient>
+                <filter id="flameGlow" x="-160%" y="-160%" width="420%" height="420%">
+                  <feGaussianBlur stdDeviation="6" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <g opacity=".7">
+                <circle cx="60"  cy="90"  r="4.5" fill="#38BDF8" opacity=".7"/>
+                <circle cx="500" cy="70"  r="5"   fill="#A78BFA" opacity=".7"/>
+                <circle cx="520" cy="240" r="3.5" fill="#F472B6" opacity=".8"/>
+                <circle cx="42"  cy="260" r="3.5" fill="#FBBF24" opacity=".9"/>
+                <circle cx="78"  cy="430" r="4"   fill="#38BDF8" opacity=".6"/>
+                <circle cx="492" cy="420" r="4"   fill="#F472B6" opacity=".6"/>
+                <rect x="480" y="150" width="14" height="14" rx="4" fill="#FBBF24" opacity=".55" transform="rotate(18 487 157)"/>
+                <rect x="52"  y="350" width="13" height="13" rx="4" fill="#A78BFA" opacity=".5" transform="rotate(-14 58 356)"/>
+              </g>
+
+              <ellipse cx="280" cy="474" rx="196" ry="16" fill="#EAD9E3" opacity=".85"/>
+              <ellipse cx="280" cy="466" rx="164" ry="11" fill="#F3E6ED" opacity=".9"/>
+
+              <rect x="104" y="352" width="352" height="108" rx="20" fill="url(#cakeG1)"/>
+              <g opacity=".95">
+                <circle cx="150" cy="400" r="5"   fill="#FBBF24"/>
+                <circle cx="200" cy="424" r="4"   fill="#38BDF8"/>
+                <circle cx="252" cy="396" r="5"   fill="#FFFFFF"/>
+                <circle cx="308" cy="426" r="4"   fill="#FBBF24"/>
+                <circle cx="360" cy="398" r="5"   fill="#38BDF8"/>
+                <circle cx="410" cy="422" r="4"   fill="#FFFFFF"/>
+              </g>
+              <g fill="#FFF6FA">
+                <rect x="98" y="318" width="364" height="42" rx="21"/>
+                <circle cx="126" cy="360" r="17"/><circle cx="184" cy="360" r="22"/>
+                <circle cx="242" cy="360" r="15"/><circle cx="300" cy="360" r="21"/>
+                <circle cx="358" cy="360" r="16"/><circle cx="420" cy="360" r="18"/>
+              </g>
+
+              <rect x="164" y="252" width="232" height="86" rx="18" fill="url(#cakeG2)"/>
+              <g opacity=".95">
+                <circle cx="202" cy="292" r="4.5" fill="#38BDF8"/>
+                <circle cx="250" cy="310" r="4"   fill="#FBBF24"/>
+                <circle cx="300" cy="288" r="4.5" fill="#FFFFFF"/>
+                <circle cx="350" cy="308" r="4"   fill="#38BDF8"/>
+              </g>
+              <g fill="#FFF6FA">
+                <rect x="158" y="222" width="244" height="38" rx="19"/>
+                <circle cx="184" cy="260" r="14"/><circle cx="234" cy="260" r="18"/>
+                <circle cx="286" cy="260" r="13"/><circle cx="336" cy="260" r="17"/>
+                <circle cx="380" cy="260" r="12"/>
+              </g>
+
+              <rect x="212" y="170" width="136" height="62" rx="16" fill="url(#cakeG3)"/>
+              <g fill="#FFFFFF">
+                <rect x="206" y="146" width="148" height="34" rx="17"/>
+                <circle cx="228" cy="180" r="12"/><circle cx="268" cy="180" r="15"/>
+                <circle cx="308" cy="180" r="11"/><circle cx="344" cy="180" r="13"/>
+              </g>
+
+              <!-- 五根蜡烛 -->
+              <g class="candle-1">
+                <ellipse class="candle-glow" cx="240" cy="96" rx="26" ry="26" fill="#FBBF24" opacity=".25" filter="url(#flameGlow)"/>
+                <rect x="234" y="104" width="12" height="46" rx="6" fill="#FBBF24"/>
+                <rect x="234" y="118" width="12" height="5" fill="#fff" opacity=".55"/>
+                <g class="flame" filter="url(#flameGlow)" style="animation-delay:-.18s">
+                  <ellipse cx="240" cy="90" rx="8.5" ry="14.5" fill="#FB923C"/>
+                  <ellipse cx="240" cy="93" rx="4.5" ry="8.5" fill="#FEF08A"/>
+                </g>
+              </g>
+              <g class="candle-2">
+                <ellipse class="candle-glow" cx="280" cy="96" rx="26" ry="26" fill="#FBBF24" opacity=".25" filter="url(#flameGlow)"/>
+                <rect x="274" y="104" width="12" height="46" rx="6" fill="#38BDF8"/>
+                <rect x="274" y="118" width="12" height="5" fill="#fff" opacity=".6"/>
+                <g class="flame" filter="url(#flameGlow)" style="animation-delay:-.55s">
+                  <ellipse cx="280" cy="90" rx="8.5" ry="14.5" fill="#FB923C"/>
+                  <ellipse cx="280" cy="93" rx="4.5" ry="8.5" fill="#FEF08A"/>
+                </g>
+              </g>
+              <g class="candle-3">
+                <ellipse class="candle-glow" cx="320" cy="96" rx="26" ry="26" fill="#FBBF24" opacity=".25" filter="url(#flameGlow)"/>
+                <rect x="314" y="104" width="12" height="46" rx="6" fill="#F472B6"/>
+                <rect x="314" y="118" width="12" height="5" fill="#fff" opacity=".6"/>
+                <g class="flame" filter="url(#flameGlow)" style="animation-delay:-.92s">
+                  <ellipse cx="320" cy="90" rx="8.5" ry="14.5" fill="#FB923C"/>
+                  <ellipse cx="320" cy="93" rx="4.5" ry="8.5" fill="#FEF08A"/>
+                </g>
+              </g>
+              <g class="candle-4">
+                <ellipse class="candle-glow" cx="240" cy="76" rx="24" ry="24" fill="#FBBF24" opacity=".22" filter="url(#flameGlow)"/>
+                <rect x="234" y="84" width="11" height="40" rx="5.5" fill="#A78BFA"/>
+                <rect x="234" y="96" width="11" height="4.5" fill="#fff" opacity=".6"/>
+                <g class="flame" filter="url(#flameGlow)" style="animation-delay:-.34s">
+                  <ellipse cx="239.5" cy="71" rx="7.5" ry="13" fill="#FB923C"/>
+                  <ellipse cx="239.5" cy="74" rx="4" ry="7.5" fill="#FEF08A"/>
+                </g>
+              </g>
+              <g class="candle-5">
+                <ellipse class="candle-glow" cx="320" cy="76" rx="24" ry="24" fill="#FBBF24" opacity=".22" filter="url(#flameGlow)"/>
+                <rect x="314" y="84" width="11" height="40" rx="5.5" fill="#6EE7B7"/>
+                <rect x="314" y="96" width="11" height="4.5" fill="#fff" opacity=".6"/>
+                <g class="flame" filter="url(#flameGlow)" style="animation-delay:-.75s">
+                  <ellipse cx="319.5" cy="71" rx="7.5" ry="13" fill="#FB923C"/>
+                  <ellipse cx="319.5" cy="74" rx="4" ry="7.5" fill="#FEF08A"/>
+                </g>
+              </g>
+            </svg>
+
+            <div id="cakeStatus"
+                 class="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--line)] bg-white px-4 py-2 text-[11px] font-bold text-[var(--muted)] shadow-sm transition-all duration-500">
+              🕯️ 五根蜡烛，全部点燃
+            </div>
+          </div>
+        </div>
+
+        <!-- 文案 + 长按按钮 -->
+        <div class="reveal order-1 text-center lg:order-2 lg:text-left">
+          <p class="text-[11px] font-black uppercase tracking-[0.3em] text-[var(--sky-deep)]">01 — 许个愿</p>
+          <h2 class="serif mt-4 text-[clamp(2rem,5.5vw,3.4rem)] font-black leading-tight">
+            先许个愿吧
+          </h2>
+          <p class="mx-auto mt-5 max-w-md text-sm leading-relaxed text-[var(--muted)] lg:mx-0">
+            长按下面的按钮，把蜡烛吹灭。<br />
+            愿望不用说出口——星星会替你记着。
+          </p>
+
+          <div class="mt-10 flex justify-center lg:justify-start">
+            <button id="blowBtn" class="blow-btn" aria-label="长按吹灭蜡烛">
+              <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="ring-bg" cx="50" cy="50" r="44"/>
+                <circle class="ring-fg" id="ringFg" cx="50" cy="50" r="44"/>
+              </svg>
+              <span class="blow-core">
+                <span id="blowIcon" class="text-2xl">🫧</span>
+                <span id="blowLabel" class="px-4 text-[11px] font-black leading-tight text-[var(--ink)]/75">长按 · 吹灭蜡烛</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         三种庆祝方式
+    ============================================================ -->
+    <section class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+      <div class="reveal">
+        <p class="text-[11px] font-black uppercase tracking-[0.3em] text-[var(--faint)]">意想不到的玩法</p>
+        <h2 class="serif mt-4 text-[clamp(1.9rem,5vw,3rem)] font-black tracking-tight">
+          三种庆祝方式
+        </h2>
+      </div>
+
+      <div class="mt-12 grid gap-5 md:grid-cols-3">
+
+        <!-- 许愿 -->
+        <article class="card tint-yellow flex flex-col rounded-3xl p-6 sm:p-7">
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-3xl" aria-hidden="true">🕯️</span>
+            <span id="wishBadge" class="rounded-full border border-[rgba(217,119,6,.20)] bg-white/70 px-3 py-1 text-[10px] font-bold text-[var(--gold-deep)]">待许愿</span>
+          </div>
+          <h3 class="serif mt-6 text-xl font-black">许个愿</h3>
+          <p id="wishDesc" class="mt-2 text-sm leading-relaxed text-[var(--ink)]/60">
+            想一件好事。藏在心里，别告诉任何人。
+          </p>
+          <div class="mt-auto pt-7">
+            <button id="wishBtn" type="button"
+                    class="btn btn-gold w-full rounded-xl px-5 py-3.5 text-sm font-black">
+              封存愿望 ✦
+            </button>
+          </div>
+        </article>
+
+        <!-- 吃蛋糕 -->
+        <article class="card tint-pink flex flex-col rounded-3xl p-6 sm:p-7">
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-3xl" aria-hidden="true">🍰</span>
+            <span id="cakeBadge" class="rounded-full border border-[rgba(219,39,119,.18)] bg-white/70 px-3 py-1 text-[10px] font-bold text-[var(--pink-deep)]">0 块</span>
+          </div>
+          <h3 class="serif mt-6 text-xl font-black">吃块蛋糕</h3>
+          <p id="cakeDesc" class="mt-2 text-sm leading-relaxed text-[var(--ink)]/60">
+            先抢那个边角。奶油永远最多。
+          </p>
+          <div class="mt-auto pt-7">
+            <button id="cakeBtn" type="button"
+                    class="btn btn-pink w-full rounded-xl px-5 py-3.5 text-sm font-black">
+              咬一口 🍴
+            </button>
+          </div>
+        </article>
+
+        <!-- 放首歌 -->
+        <article class="card tint-violet flex flex-col rounded-3xl p-6 sm:p-7">
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-3xl" aria-hidden="true">🎵</span>
+            <span id="musicBadge" class="rounded-full border border-[rgba(124,58,237,.18)] bg-white/70 px-3 py-1 text-[10px] font-bold text-[var(--violet-deep)]">🎧 待播放</span>
+          </div>
+          <h3 class="serif mt-6 text-xl font-black">放首歌</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--ink)]/60">
+            放那首让你坐不住的歌，音量开到最大。
+          </p>
+          <div class="mt-auto pt-7">
+            <button id="musicBtn" type="button"
+                    class="btn btn-violet w-full rounded-xl px-5 py-3.5 text-sm font-black">
+              播放生日歌 ▶
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         写给
+    ============================================================ -->
+    <section class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+      <div class="reveal">
+        <p class="text-[11px] font-black uppercase tracking-[0.3em] text-[var(--faint)]">🐾 写给永远闪闪发光，善良大方的你</p>
+        <h2 class="serif mt-4 text-[clamp(1.9rem,5vw,3rem)] font-black tracking-tight">三句话，不许多想</h2>
+      </div>
+
+      <div class="mt-12 grid gap-4 md:grid-cols-3">
+        <div class="card reveal rounded-3xl p-6 sm:p-8">
+          <span class="serif text-4xl font-black text-[var(--sky)]/45">01</span>
+          <p class="serif mt-4 text-lg font-bold leading-snug text-[var(--ink)]/85">
+            你已经足够优秀，不用事事都做到满分。
+          </p>
+          <p class="mt-3 text-xs leading-relaxed text-[var(--faint)]">
+            偶尔允许自己偷个懒也没关系。
+          </p>
+        </div>
+        <div class="card reveal rounded-3xl p-6 sm:p-8" style="transition-delay:.1s">
+          <span class="serif text-4xl font-black text-[var(--pink)]/45">02</span>
+          <p class="serif mt-4 text-lg font-bold leading-snug text-[var(--ink)]/85">
+            有什么好事记得第一个告诉我，坏事也是。
+          </p>
+          <p class="mt-3 text-xs leading-relaxed text-[var(--faint)]">
+            毕竟在我这，你永远拥有最高优先级。
+          </p>
+        </div>
+        <div class="card reveal rounded-3xl p-6 sm:p-8" style="transition-delay:.2s">
+          <span class="serif text-4xl font-black text-[var(--violet)]/45">03</span>
+          <p class="serif mt-4 text-lg font-bold leading-snug text-[var(--ink)]/85">
+            新的一岁，只管往前走，别回头。
+          </p>
+          <p class="mt-3 text-xs leading-relaxed text-[var(--faint)]">
+            你许下的每一个愿望，都会有人陪你实现。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       页脚
+  ============================================================ -->
+  <footer class="relative z-10 border-t border-[var(--line)] bg-white/60">
+    <div class="h-1 w-full bg-gradient-to-r from-[var(--sky)] via-[var(--violet)] to-[var(--pink)] opacity-70"></div>
+
+    <div class="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-16 sm:px-8 sm:py-20 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-[0.3em] text-[var(--faint)]">🌙 张月</p>
+        <h2 class="serif mt-5 text-[clamp(2rem,6vw,4rem)] font-black leading-[1.05] tracking-tight">
+          遇见你<br class="sm:hidden" />真好。
+        </h2>
+
+        <!-- 躺着的豆豆-->
+        <div class="mt-6 flex items-center gap-4">
+          <div class="w-32 shrink-0 sm:w-40" aria-hidden="true">
+            <svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="112" cy="72" rx="55" ry="22" fill="#FFFFFF"
+                       stroke="#1F2937" stroke-width="3"/>
+              <circle cx="62" cy="60" r="28" fill="#FFFFFF" stroke="#1F2937" stroke-width="3"/>
+              <ellipse cx="40" cy="66" rx="9" ry="20" fill="#1F2937"/>
+              <ellipse cx="54" cy="56" rx="8" ry="6" fill="#1F2937"/>
+              <circle cx="50" cy="46" r="3" fill="#1F2937"/>
+              <circle cx="68" cy="46" r="3" fill="#1F2937"/>
+              <path d="M54 62 Q52 68 47 66 M54 62 Q56 68 61 66"
+                    stroke="#1F2937" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <rect x="78" y="76" width="28" height="7" rx="3.5" fill="#EF4444"/>
+              <path d="M163 68 Q180 62 178 50" stroke="#1F2937" stroke-width="3"
+                    stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <p class="text-xs text-[var(--faint)]">只为张月而作的web ·Copyright by 魏衡 版权所有 <span id="year">2025</span></p>
+        </div>
+      </div>
+
+      <button id="footerConfetti" type="button" aria-label="撒一把彩带"
+              class="spin flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[var(--line)] bg-white text-2xl text-[var(--sky-deep)] shadow-sm">
+        ✦
+      </button>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ==========================================================
+       0. 年份 & 鼠标光斑
+    ========================================================== */
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const rootStyle = document.documentElement.style;
+    let gx = window.innerWidth / 2, gy = window.innerHeight * 0.4;
+    let cx = gx, cy = gy;
+
+    window.addEventListener('pointermove', function (e) {
+      gx = e.clientX; gy = e.clientY;
+    }, { passive: true });
+
+    (function glowLoop() {
+      cx += (gx - cx) * 0.08;
+      cy += (gy - cy) * 0.08;
+      rootStyle.setProperty('--mx', cx + 'px');
+      rootStyle.setProperty('--my', cy + 'px');
+      requestAnimationFrame(glowLoop);
+    })();
+
+    /* ==========================================================
+       1. 背景浮点
+    ========================================================== */
+    const cvs = document.getElementById('starfield');
+    const ctx = cvs.getContext('2d');
+    let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    let dots = [];
+
+    const DOT_COLORS = [
+      [56,189,248], [167,139,250], [244,114,182], [251,191,36]
+    ];
+
+    function buildDots() {
+      W = cvs.width  = Math.floor(window.innerWidth  * DPR);
+      H = cvs.height = Math.floor(window.innerHeight * DPR);
+      cvs.style.width  = window.innerWidth + 'px';
+      cvs.style.height = window.innerHeight + 'px';
+
+      const count = Math.min(Math.floor((window.innerWidth * window.innerHeight) / 11000), 150);
+      dots = [];
+      for (let i = 0; i < count; i++) {
+        const c = DOT_COLORS[Math.floor(Math.random() * DOT_COLORS.length)];
+        dots.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: (Math.random() * 2.2 + 0.8) * DPR,
+          d: Math.random() * 0.8 + 0.2,
+          p: Math.random() * Math.PI * 2,
+          s: Math.random() * 0.0014 + 0.0004,
+          c: c
+        });
+      }
+    }
+
+    let mx = 0, my = 0, tmx = 0, tmy = 0;
+    window.addEventListener('pointermove', function (e) {
+      tmx = (e.clientX / window.innerWidth  - 0.5) * 2;
+      tmy = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    function drawDots(t) {
+      ctx.clearRect(0, 0, W, H);
+      mx += (tmx - mx) * 0.05;
+      my += (tmy - my) * 0.05;
+
+      for (let i = 0; i < dots.length; i++) {
+        const o = dots[i];
+        const tw = 0.35 + 0.45 * Math.abs(Math.sin(t * o.s + o.p));
+        const px = o.x + mx * 22 * o.d * DPR;
+        const py = o.y + my * 22 * o.d * DPR;
+
+        ctx.beginPath();
+        ctx.arc(px, py, o.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(' + o.c[0] + ',' + o.c[1] + ',' + o.c[2] + ',' + (tw * 0.55).toFixed(3) + ')';
+        ctx.fill();
+      }
+      requestAnimationFrame(drawDots);
+    }
+
+    buildDots();
+    requestAnimationFrame(drawDots);
+    window.addEventListener('resize', buildDots);
+
+    /* ==========================================================
+       2. 滚动进度条
+    ========================================================== */
+    const bar = document.getElementById('progress');
+    function updateProgress() {
+      const el = document.documentElement;
+      const max = el.scrollHeight - el.clientHeight;
+      const p = max > 0 ? el.scrollTop / max : 0;
+      bar.style.transform = 'scaleX(' + Math.min(Math.max(p, 0), 1) + ')';
+    }
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    /* ==========================================================
+       3. 滚动渐入
+    ========================================================== */
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+    /* ==========================================================
+       4. 彩带
+    ========================================================== */
+    const COLORS = ['#38BDF8', '#A78BFA', '#F472B6', '#FBBF24', '#6EE7B7', '#FFFFFF'];
+
+    function burst(x, y, n) {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: n || 80,
+        spread: 78,
+        startVelocity: 40,
+        origin: { x: x, y: y },
+        colors: COLORS,
+        ticks: 220,
+        scalar: 1
+      });
+    }
+
+    function bigBurst() {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: 160, spread: 105, startVelocity: 50,
+        origin: { x: 0.5, y: 0.72 }, colors: COLORS, ticks: 260
+      });
+      setTimeout(function () {
+        confetti({ particleCount: 85, angle: 58, spread: 72, origin: { x: 0, y: 0.78 }, colors: COLORS });
+      }, 130);
+      setTimeout(function () {
+        confetti({ particleCount: 85, angle: 122, spread: 72, origin: { x: 1, y: 0.78 }, colors: COLORS });
+      }, 250);
+    }
+
+    /* ==========================================================
+       5. 蜡烛
+    ========================================================== */
+    const cakeSvg    = document.getElementById('cakeSvg');
+    const cakeStatus = document.getElementById('cakeStatus');
+    const blowBtn    = document.getElementById('blowBtn');
+    const blowLabel  = document.getElementById('blowLabel');
+    const blowIcon   = document.getElementById('blowIcon');
+    const ringFg     = document.getElementById('ringFg');
+
+    const RING_LEN = 276.46;
+    let candlesLit = true;
+
+    function setCandles(lit) {
+      candlesLit = lit;
+      cakeSvg.classList.toggle('candles-out', !lit);
+
+      if (lit) {
+        cakeStatus.textContent = '🕯️ 五根蜡烛，全部点燃';
+        blowLabel.textContent = '长按 · 吹灭蜡烛';
+        blowIcon.textContent = '🫧';
+      } else {
+        cakeStatus.textContent = '✨ 蜡烛已吹灭，愿望封存中';
+        blowLabel.textContent = '点一下 · 重新点燃';
+        blowIcon.textContent = '✨';
+      }
+      syncWishCard(!lit);
+    }
+
+    let holdRAF = null;
+    let holdStart = 0;
+    const HOLD_MS = 1300;
+    let isHolding = false;
+
+    function setRing(p) {
+      ringFg.style.strokeDashoffset = String(RING_LEN * (1 - p));
+    }
+
+    function holdTick() {
+      const elapsed = performance.now() - holdStart;
+      const p = Math.min(elapsed / HOLD_MS, 1);
+      setRing(p);
+
+      if (p >= 1) {
+        endHold();
+        doBlow();
+        return;
+      }
+      holdRAF = requestAnimationFrame(holdTick);
+    }
+
+    function startHold(e) {
+      if (!candlesLit) return;
+      if (e && e.button !== undefined && e.button !== 0) return;
+      isHolding = true;
+      holdStart = performance.now();
+      blowBtn.classList.add('holding');
+      holdRAF = requestAnimationFrame(holdTick);
+    }
+
+    function endHold() {
+      if (holdRAF) cancelAnimationFrame(holdRAF);
+      holdRAF = null;
+      isHolding = false;
+      blowBtn.classList.remove('holding');
+      setRing(0);
+    }
+
+    function doBlow() {
+      if (!candlesLit) return;
+      setCandles(false);
+      bigBurst();
+      if (navigator.vibrate) navigator.vibrate([30, 50, 60]);
+    }
+
+    blowBtn.addEventListener('pointerdown', startHold);
+    blowBtn.addEventListener('pointerup', function () {
+      if (isHolding) endHold();
+    });
+    blowBtn.addEventListener('pointercancel', function () {
+      if (isHolding) endHold();
+    });
+    blowBtn.addEventListener('pointerleave', function () {
+      if (isHolding) endHold();
+    });
+
+    blowBtn.addEventListener('click', function () {
+      if (candlesLit) return;
+      setCandles(true);
+      burst(0.5, 0.55, 60);
+    });
+
+    blowBtn.addEventListener('keydown', function (e) {
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+        e.preventDefault();
+        if (candlesLit) startHold();
+        else { setCandles(true); burst(0.5, 0.55, 60); }
+      }
+    });
+    blowBtn.addEventListener('keyup', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') endHold();
+    });
+
+    /* ==========================================================
+       6. 许愿卡
+    ========================================================== */
+    const wishBtn   = document.getElementById('wishBtn');
+    const wishDesc  = document.getElementById('wishDesc');
+    const wishBadge = document.getElementById('wishBadge');
+
+    let wishSealed = false;
+
+    function syncWishCard(sealed) {
+      wishSealed = sealed;
+      if (sealed) {
+        wishDesc.textContent = '收好了。星星已经记下，不会再忘。';
+        wishBtn.textContent = '愿望已封存 ✓';
+        wishBtn.classList.add('btn-sealed-gold');
+        wishBadge.textContent = '✨ 已封存';
+      } else {
+        wishDesc.textContent = '想一件好事。藏在心里，别告诉任何人。';
+        wishBtn.textContent = '封存愿望 ✦';
+        wishBtn.classList.remove('btn-sealed-gold');
+        wishBadge.textContent = '待许愿';
+      }
+    }
+
+    wishBtn.addEventListener('click', function () {
+      if (!wishSealed) {
+        setCandles(false);
+        syncWishCard(true);
+        bigBurst();
+      } else {
+        setCandles(true);
+        syncWishCard(false);
+        burst(0.5, 0.55, 55);
+      }
+    });
+
+    /* ==========================================================
+       7. 吃蛋糕
+    ========================================================== */
+    const cakeBtn   = document.getElementById('cakeBtn');
+    const cakeDesc  = document.getElementById('cakeDesc');
+    const cakeBadge = document.getElementById('cakeBadge');
+
+    const CAKE_LINES = [
+  '先抢那个边角。奶油最多的那块，我早帮你盯上了。',
+  '第一块到手——最甜的边角归你，今天你最大！',
+  '第二块。生日这天热量自动清零，放心吃！',
+  '第三块。看来今天是打算用甜度把快乐拉满了！',
+  '第四块。行吧，今天你比蛋糕还要甜😎',
+  '第五块。胃口这么好，新的一岁肯定顺风顺水。🍰',
+  '停——你赢了。蛋糕归你，我也归你，满意了吧？😁'
+];
+
+
+    let slices = 0;
+
+    cakeBtn.addEventListener('click', function () {
+      slices += 1;
+      cakeBadge.textContent = slices + ' 块';
+      cakeDesc.textContent  = CAKE_LINES[Math.min(slices, CAKE_LINES.length - 1)];
+
+      burst(0.5, 0.6, 70);
+
+      cakeBtn.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(.94)' }, { transform: 'scale(1)' }],
+        { duration: 220, easing: 'ease-out' }
+      );
+    });
+
+    /* ==========================================================
+       8. Web Audio 生日歌
+    ========================================================== */
+    const musicBtn   = document.getElementById('musicBtn');
+    const musicBadge = document.getElementById('musicBadge');
+
+    const NOTE = {
+      G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25,
+      F5: 698.46, G5: 783.99
+    };
+
+    const MELODY = [
+      ['G4', .75], ['G4', .25], ['A4', 1], ['G4', 1], ['C5', 1], ['B4', 1.75], [null, .25],
+      ['G4', .75], ['G4', .25], ['A4', 1], ['G4', 1], ['D5', 1], ['C5', 1.75], [null, .25],
+      ['G4', .75], ['G4', .25], ['G5', 1], ['E5', 1], ['C5', 1], ['B4', 1], ['A4', 1.75], [null, .25],
+      ['F5', .75], ['F5', .25], ['E5', 1], ['C5', 1], ['D5', 1], ['C5', 2]
+    ];
+
+    let ac = null;
+    let playing = false;
+    let liveNodes = [];
+    let endTimer = null;
+
+    function killNotes() {
+      liveNodes.forEach(function (o) {
+        try { o.stop(); } catch (err) { /* 已停止 */ }
+      });
+      liveNodes = [];
+    }
+
+    function updateMusicUI() {
+      if (playing) {
+        musicBtn.textContent = '停止播放 ■';
+        musicBtn.classList.add('btn-sealed-violet');
+        musicBadge.textContent = '🎶 播放中…';
+        musicBadge.classList.add('playing');
+      } else {
+        musicBtn.textContent = '播放生日歌 ▶';
+        musicBtn.classList.remove('btn-sealed-violet');
+        musicBadge.textContent = '🎧 待播放';
+        musicBadge.classList.remove('playing');
+      }
+    }
+
+    function startMusic() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) {
+        musicBadge.textContent = '🔇 不支持播放';
+        return;
+      }
+      if (!ac) ac = new AC();
+      if (ac.state === 'suspended') ac.resume();
+
+      killNotes();
+      clearTimeout(endTimer);
+
+      playing = true;
+      updateMusicUI();
+
+      const BEAT = 0.46;
+      const master = ac.createGain();
+      master.gain.value = 0.85;
+      master.connect(ac.destination);
+
+      let t = ac.currentTime + 0.12;
+
+      MELODY.forEach(function (step) {
+        const name = step[0];
+        const dur  = step[1] * BEAT;
+
+        if (!name) { t += dur; return; }
+        const f = NOTE[name];
+
+        [
+          { type: 'triangle', mul: 1, vol: 0.20 },
+          { type: 'sine',     mul: 2, vol: 0.055 }
+        ].forEach(function (layer) {
+          const osc  = ac.createOscillator();
+          const gain = ac.createGain();
+
+          osc.type = layer.type;
+          osc.frequency.value = f * layer.mul;
+
+          const atk = t + 0.015;
+          const rel = t + Math.max(dur * 1.6, 0.24);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(layer.vol, atk);
+          gain.gain.exponentialRampToValueAtTime(layer.vol * 0.35, t + dur * 0.6);
+          gain.gain.exponentialRampToValueAtTime(0.0001, rel);
+
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(t);
+          osc.stop(rel + 0.05);
+          liveNodes.push(osc);
+        });
+
+        t += dur;
+      });
+
+      endTimer = setTimeout(function () {
+        if (playing) {
+          playing = false;
+          killNotes();
+          updateMusicUI();
+        }
+      }, (t - ac.currentTime) * 1000 + 350);
+    }
+
+    function stopMusic() {
+      clearTimeout(endTimer);
+      playing = false;
+      killNotes();
+      updateMusicUI();
+    }
+
+    musicBtn.addEventListener('click', function () {
+      if (playing) stopMusic();
+      else startMusic();
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && playing) stopMusic();
+    });
+
+    /* ==========================================================
+       9. 页脚彩带
+    ========================================================== */
+    document.getElementById('footerConfetti').addEventListener('click', bigBurst);
+
+    /* ==========================================================
+       10. 彩蛋：连点名字 5 次
+    ========================================================== */
+    const heroName = document.getElementById('heroName');
+    let taps = 0, tapTimer = null;
+
+    heroName.addEventListener('click', function () {
+      taps += 1;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function () { taps = 0; }, 1400);
+
+      heroName.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }],
+        { duration: 260, easing: 'ease-out' }
+      );
+
+      if (taps >= 5) {
+        taps = 0;
+        bigBurst();
+        setTimeout(bigBurst, 320);
+        setTimeout(bigBurst, 680);
+        if (navigator.vibrate) navigator.vibrate([20, 40, 20, 40, 80]);
+      }
+    });
+
+    /* ==========================================================
+       11. 首屏欢迎彩带
+    ========================================================== */
+    window.addEventListener('load', function () {
+      setTimeout(function () { burst(0.5, 0.28, 90); }, 500);
+    });
+
+  })();
+  </script>
+</body>
+</html>
